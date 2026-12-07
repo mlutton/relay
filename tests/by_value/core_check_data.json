@@ -2,16 +2,49 @@
   "root": "../..",
   "core_folder": "relay/core",
   "core_modules": [
-    "environment.py"
+    "environment.py",
+    "types.py",
+    "ids.py",
+    "settings.py",
+    "events.py",
+    "body.py",
+    "state.py",
+    "identity.py"
   ],
   "allowed_names": {
     "collections.abc": [
       "Mapping"
+    ],
+    "dataclasses": [
+      "dataclass"
+    ],
+    "hashlib": [
+      "sha256"
+    ],
+    "json": [
+      "dumps",
+      "loads"
+    ],
+    "re": [
+      "compile"
     ]
   },
   "builtins_allowed": [
+    "RecursionError",
+    "TypeError",
+    "ValueError",
+    "bool",
     "dict",
-    "str"
+    "enumerate",
+    "int",
+    "isinstance",
+    "len",
+    "max",
+    "object",
+    "set",
+    "sorted",
+    "str",
+    "tuple"
   ],
   "dunder_exceptions": {},
   "private_exceptions": {

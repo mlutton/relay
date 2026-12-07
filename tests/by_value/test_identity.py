@@ -1,0 +1,79 @@
+"""Who is calling and who may be launched: the plain input is accepted, then each refusal."""
+
+import unittest
+
+from relay.core.identity import Identity, check_launch, resolve_identity
+from relay.core.settings import DEFAULT_SETTINGS
+from relay.core.types import Refusal
+from support import launched
+
+S = DEFAULT_SETTINGS
+RECORD = (launched(1, "alice", "person"), launched(2, "bob", "alice"))
+
+
+class Resolve(unittest.TestCase):
+    def test_a_launched_name_is_the_caller_and_is_not_the_root(self):
+        self.assertEqual(resolve_identity(RECORD, "bob", S), Identity("bob", False))
+
+    def test_the_root_claim_gives_the_roots_name_even_with_an_empty_record(self):
+        self.assertEqual(resolve_identity((), "root", S), Identity("person", True))
+        self.assertEqual(resolve_identity(RECORD, "root", S), Identity("person", True))
+
+    def test_every_other_claim_is_refused_with_a_line_that_says_what_would_fix_it(self):
+        rows = [
+            (RECORD, "carol"),
+            (RECORD, "unknown"),
+            (RECORD, "person"),
+            (RECORD, ""),
+            (RECORD, "Bob"),
+            (RECORD, "bob\n"),
+            ((), "bob"),
+            ((), "unknown"),
+            ((), ""),
+        ]
+        for events, claim in rows:
+            with self.subTest(claim=claim, launched=len(events)):
+                result = resolve_identity(events, claim, S)
+                self.assertIsInstance(result, Refusal)
+                self.assertNotIn("\n", result.reason)
+                self.assertTrue(result.reason)
+
+    def test_an_unlaunched_name_is_told_to_launch_or_run_as_the_root(self):
+        reason = resolve_identity(RECORD, "carol", S).reason
+        self.assertIn("no launch record", reason)
+        self.assertIn("launch", reason)
+        self.assertIn("root", reason)
+
+    def test_unknown_is_refused_even_when_it_was_written_into_the_record(self):
+        record = RECORD + (launched(3, "unknown", "person"),)
+        self.assertIsInstance(resolve_identity(record, "unknown", S), Refusal)
+        self.assertIsNotNone(check_launch(RECORD, "unknown", "person", S))
+
+
+class Launch(unittest.TestCase):
+    def test_a_new_name_with_a_launched_owner_or_the_root_is_accepted(self):
+        self.assertIsNone(check_launch(RECORD, "carol", "bob", S))
+        self.assertIsNone(check_launch(RECORD, "carol", "person", S))
+        self.assertIsNone(check_launch((), "carol", "person", S))
+
+    def test_each_refusal(self):
+        rows = [
+            ("a name out of grammar", "Carol", "bob"),
+            ("an empty name", "", "bob"),
+            ("unknown", "unknown", "bob"),
+            ("the root's name", "person", "bob"),
+            ("the word root", "root", "bob"),
+            ("an identity already launched", "alice", "bob"),
+            ("an owner out of grammar", "carol", "Bob"),
+            ("an owner not launched", "carol", "dave"),
+        ]
+        for label, identity, owner in rows:
+            with self.subTest(label):
+                self.assertIsInstance(check_launch(RECORD, identity, owner, S), Refusal)
+
+    def test_an_owner_named_unknown_that_was_never_launched_is_refused(self):
+        self.assertIsInstance(check_launch(RECORD, "carol", "unknown", S), Refusal)
+
+
+if __name__ == "__main__":
+    unittest.main()
