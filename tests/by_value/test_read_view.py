@@ -83,6 +83,12 @@ class OpenMessage(unittest.TestCase):
         self.assertNotIn("\x1b", view)
         self.assertNotIn("changed after", view)
 
+    def test_crlf_line_ends_are_shown_as_plain_newlines_and_a_lone_carriage_return_as_a_question_mark(self):
+        text = "one\r\ntwo\rthree"
+        view = read_view(open_help(text), text, None, S)
+        self.assertIn("one\ntwo?three", view)
+        self.assertNotIn("\r", view)
+
     def test_an_fyi_is_a_read_only_message(self):
         view = read_view(open_help(kind="fyi"), CONCERN, None, S)
         self.assertIn("[for your information]", view)

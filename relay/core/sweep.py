@@ -1,8 +1,12 @@
 """Finding comments that carry a fixed heading but were posted without the commands, and when to look.
 
 A comment is a repair when its first line (one trailing carriage return removed) equals a kind's
-heading, its author is trusted, its message id has no `raised` event, and its nonce is not already on a raised message (a retry that posted twice is raised once). The nonce is recomputed from the comment's own asker, ticket, kind and text, never read from its header, so a copied header block gives no cover (). The asker and human flag come from the headers under the heading when they are there and well formed; otherwise
-the asker is `unknown`, the message goes to the root and is flagged for a person.
+heading, its author is trusted, its message id has no `raised` event, and its nonce is not already
+on a raised message (a retry that posted twice is raised once). The nonce is recomputed from the
+comment's own asker, ticket, kind and text, never read from its header, so a copied header block
+gives no cover. The asker and human flag come from the headers under the heading when they are
+there and well formed; otherwise the asker is `unknown`, the message goes to the root and is
+flagged for a person.
 """
 
 from dataclasses import dataclass

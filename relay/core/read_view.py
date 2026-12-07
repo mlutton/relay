@@ -17,7 +17,7 @@ def text_of(body: str) -> str:
 
 def _plain(text: str) -> str:
     """The text with characters that are not printable (control characters, bidirectional marks) other than newline and tab replaced by `?`, so it cannot drive a terminal."""
-    return "".join(c if c.isprintable() or c in "\n\t" else "?" for c in text)
+    return "".join(c if c.isprintable() or c in "\n\t" else "?" for c in text.replace("\r\n", "\n"))
 
 
 def _cut(text: str, settings: Settings) -> tuple[str, bool]:
