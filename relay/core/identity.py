@@ -20,17 +20,17 @@ class Identity:
     is_root: bool
 
 
-def resolve_identity(events: tuple[Event, ...], claim: str, settings: Settings) -> Identity | Refusal:
-    """The caller a claim names. The claim is an identity name, or the word `root` for the root.
+def resolve_identity(events: tuple[Event, ...], claim: str, settings: Settings, as_root: bool = False) -> Identity | Refusal:
+    """The caller a claim names. `as_root` is its own argument (the shell's `--as-root`); a name claim is never the root.
 
     A name with no `launched` event is refused, with one line saying what was not established and
     what would fix it. `unknown` and the root's name are refused even when a record holds a launch for them.
     """
-    if claim == ROOT_WORD:
+    if as_root:
         return Identity(settings.root, True)
     if not valid_identity(claim):
         return Refusal("the caller's name is not a valid identity; give the name the session was launched with")
-    if claim == UNKNOWN or claim == settings.root or claim not in launched_map(events):
+    if claim in (UNKNOWN, ROOT_WORD, settings.root) or claim not in launched_map(events):
         return Refusal(
             "cannot establish who is calling: '" + claim + "' has no launch record; "
             "launch the session so its identity is recorded, or run as the root"

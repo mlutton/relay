@@ -2,7 +2,11 @@
 
 import unittest
 
+from dataclasses import replace
+
 from relay.core.settings import (
+    Kind,
+    check_settings,
     DEFAULT_SETTINGS,
     all_headings,
     kind_named,
@@ -44,6 +48,30 @@ class Lookups(unittest.TestCase):
     def test_the_read_clock_depends_on_whether_the_kind_needs_an_answer(self):
         self.assertEqual(read_clock(S, kind_named(S, "help")), 600)
         self.assertEqual(read_clock(S, kind_named(S, "fyi")), 3600)
+
+
+class CheckSettings(unittest.TestCase):
+    def test_the_defaults_are_usable_and_each_bad_change_is_refused(self):
+        self.assertIsNone(check_settings(S))
+        good = Kind("ask", "## X: ask", "ask", True)
+        rows = [
+            replace(S, root="Person"),
+            replace(S, root="unknown"),
+            replace(S, root="root"),
+            replace(S, kinds=()),
+            replace(S, kinds=(Kind("Bad Name", "## X", "x", True),)),
+            replace(S, kinds=(good, good)),
+            replace(S, kinds=(Kind("ask", "", "x", True),)),
+            replace(S, kinds=(Kind("ask", S.answer_heading, "x", True),)),
+            replace(S, read=0),
+            replace(S, notices_cap=-1),
+            replace(S, repeat=True),
+            replace(S, trusted=()),
+        ]
+        for settings in rows:
+            with self.subTest(settings=settings):
+                self.assertIsNotNone(check_settings(settings))
+        self.assertIsNone(check_settings(replace(S, kinds=(good,))))
 
 
 if __name__ == "__main__":

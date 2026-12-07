@@ -16,8 +16,13 @@ class Resolve(unittest.TestCase):
         self.assertEqual(resolve_identity(RECORD, "bob", S), Identity("bob", False))
 
     def test_the_root_claim_gives_the_roots_name_even_with_an_empty_record(self):
-        self.assertEqual(resolve_identity((), "root", S), Identity("person", True))
-        self.assertEqual(resolve_identity(RECORD, "root", S), Identity("person", True))
+        self.assertEqual(resolve_identity((), "", S, as_root=True), Identity("person", True))
+        self.assertEqual(resolve_identity(RECORD, "alice", S, as_root=True), Identity("person", True))
+
+    def test_the_word_root_as_a_name_claim_is_refused_even_when_a_record_launches_it(self):
+        self.assertIsInstance(resolve_identity(RECORD, "root", S), Refusal)
+        forged = RECORD + (launched(3, "root", "person"),)
+        self.assertIsInstance(resolve_identity(forged, "root", S), Refusal)
 
     def test_every_other_claim_is_refused_with_a_line_that_says_what_would_fix_it(self):
         rows = [

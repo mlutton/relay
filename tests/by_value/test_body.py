@@ -114,6 +114,11 @@ class Bodies(unittest.TestCase):
         self.assertEqual(parsed.headers, ())
         self.assertEqual(parsed.text, "relay-from: alice")
 
+    def test_a_header_shaped_text_inside_a_line_is_not_a_header(self):
+        parsed = parse_body("## Relay: help\nsee relay-from: alice\n\ntext")
+        self.assertEqual(parsed.headers, ())
+        self.assertEqual(parsed.text, "see relay-from: alice\n\ntext")
+
     def test_the_first_of_two_equal_headers_wins(self):
         parsed = parse_body("## Relay: help\nrelay-from: alice\nrelay-from: bob\n\nx")
         self.assertEqual(header_value(parsed, "relay-from"), "alice")

@@ -6,6 +6,9 @@ read clock of 600 is overdue at 600.
 
 from dataclasses import dataclass
 
+from relay.core.ids import ROOT_WORD, UNKNOWN, valid_identity, valid_kind_name
+from relay.core.types import Refusal
+
 
 @dataclass(frozen=True)
 class Kind:
@@ -84,3 +87,30 @@ def read_clock(settings: Settings, kind: Kind) -> int:
     if kind.needs_answer:
         return settings.read
     return settings.fyi_read
+
+
+def check_settings(settings: Settings) -> Refusal | None:
+    """None when these settings can be used, else why not. An adapter's settings are checked once, before any command runs.
+
+    Refused: a root that is not a valid identity, `unknown` or the word `root`; no kind; a kind name
+    outside the kind grammar or repeated; an empty or repeated heading (the answer's included); a
+    non-positive time or cap; no trusted author.
+    """
+    if not valid_identity(settings.root) or settings.root in (UNKNOWN, ROOT_WORD):
+        return Refusal("the root's name is not usable as an identity")
+    if not settings.kinds:
+        return Refusal("no kind of message is defined")
+    names = [kind.name for kind in settings.kinds]
+    if not all(valid_kind_name(name) for name in names) or len(set(names)) != len(names):
+        return Refusal("a kind name is outside the kind grammar or repeated")
+    headings = list(all_headings(settings))
+    if "" in headings or len(set(headings)) != len(headings):
+        return Refusal("a heading is empty or repeated")
+    numbers = (settings.read, settings.fyi_read, settings.answer, settings.repeat, settings.sweep_interval,
+               settings.sweep_window, settings.repair_window, settings.record_cap, settings.text_cap,
+               settings.print_cap, settings.notices_cap)
+    if not all(isinstance(n, int) and not isinstance(n, bool) and n > 0 for n in numbers):
+        return Refusal("a time or a cap is not a positive whole number")
+    if not settings.trusted:
+        return Refusal("no author is trusted")
+    return None

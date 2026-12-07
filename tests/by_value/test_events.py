@@ -43,6 +43,17 @@ class EventLines(unittest.TestCase):
         too_big = make_event(1, "swept", {"ok": True, "count": 10 ** 4200})
         self.assertIsInstance(format_event(too_big), Refusal)
 
+    def test_the_limit_is_exact_a_write_of_4096_bytes_is_kept_and_4097_is_refused(self):
+        sizes = {}
+        for digits in range(4000, 4100):
+            text = format_event(make_event(1, "swept", {"ok": True, "count": 10 ** (digits - 1)}))
+            if isinstance(text, str):
+                sizes[len(text.encode("utf-8"))] = text
+        self.assertIn(LINE_LIMIT, sizes)
+        self.assertNotIn(LINE_LIMIT + 1, sizes)
+        self.assertEqual(parse_record(sizes[LINE_LIMIT]).corrupt, ())
+        self.assertEqual(len(parse_record(sizes[LINE_LIMIT]).events), 1)
+
     def test_an_event_that_would_not_read_back_as_itself_is_refused(self):
         rows = [
             make_event(1, "nonesuch", {}),

@@ -41,7 +41,7 @@ class IdentityGrammar(unittest.TestCase):
 class TicketGrammar(unittest.TestCase):
     def test_a_ticket_has_one_to_64_characters_from_its_set_and_one_that_is_not_a_dot(self):
         rows = [
-            ("home/12", True),
+            ("proj/12", True),
             ("#12", True),
             ("a.b", True),
             ("t" * 64, True),
@@ -83,7 +83,7 @@ class MessageIds(unittest.TestCase):
     def test_a_message_id_splits_at_the_last_colon(self):
         rows = [
             ("t1:c1", ("t1", "c1")),
-            ("home/12:c_9", ("home/12", "c_9")),
+            ("proj/12:c_9", ("proj/12", "c_9")),
             ("t1", None),
             ("t1:c1:c2", None),
             (":c1", None),
@@ -97,7 +97,7 @@ class MessageIds(unittest.TestCase):
 
     def test_format_round_trips_and_refuses_a_bad_part(self):
         self.assertEqual(format_message_id("t1", "c1"), "t1:c1")
-        self.assertEqual(parse_message_id(format_message_id("home/12", "c9")), ("home/12", "c9"))
+        self.assertEqual(parse_message_id(format_message_id("proj/12", "c9")), ("proj/12", "c9"))
         self.assertIsNone(format_message_id("", "c1"))
         self.assertIsNone(format_message_id("t1", "c:1"))
         self.assertIsNone(format_message_id("a:b", "c1"))
