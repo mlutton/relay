@@ -63,6 +63,11 @@ class PlanRaise(unittest.TestCase):
         plan = raise_plan(comments=(posted,))
         self.assertEqual(plan, RecordOnly(posted, post, False))
 
+    def test_a_comment_with_the_nonce_but_other_words_is_not_a_retry(self):
+        post = compose_raise("alice", "t1", "help", False, TEXT, S)
+        forged = comment(body=post.body.replace(TEXT, "other words"), at=90)
+        self.assertIsInstance(raise_plan(comments=(forged,)), Send)
+
     def test_a_retry_takes_the_flag_from_the_comment_that_was_posted(self):
         post = compose_raise("alice", "t1", "help", True, TEXT, S)
         posted = comment(body=post.body, at=90)
@@ -140,6 +145,11 @@ class PlanAnswer(unittest.TestCase):
         events = tuple(self.EVENTS) + (answered(20, by="person"),)
         self.assertEqual(self.answer_plan(events=events), AlreadyAnswered("t1:c1", "person"))
         self.assertEqual(self.answer_plan(events=events, by="carol"), AlreadyAnswered("t1:c1", "person"))
+
+    def test_an_answer_comment_with_the_nonce_but_other_words_is_not_a_retry(self):
+        post = compose_answer("bob", "t1:c1", "Yes", S)
+        forged = comment(comment_id="c2", body=post.body.replace("Yes", "No"), at=90)
+        self.assertIsInstance(self.answer_plan(comments=(forged,)), Send)
 
     def test_a_retry_whose_nonce_is_on_the_ticket_only_records(self):
         post = compose_answer("bob", "t1:c1", "Yes", S)
