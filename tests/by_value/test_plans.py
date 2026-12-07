@@ -68,6 +68,13 @@ class PlanRaise(unittest.TestCase):
         forged = comment(body=post.body.replace(TEXT, "other words"), at=90)
         self.assertIsInstance(raise_plan(comments=(forged,)), Send)
 
+    def test_a_retry_whose_body_was_converted_to_crlf_still_counts_and_another_askers_same_words_do_not(self):
+        post = compose_raise("alice", "t1", "help", False, TEXT + "\n\n", S)
+        crlf = comment(body=post.body.replace("\n", "\r\n"), at=90)
+        self.assertIsInstance(raise_plan(comments=(crlf,)), RecordOnly)
+        bobs = compose_raise("bob", "t1", "help", False, TEXT, S)
+        self.assertIsInstance(raise_plan(comments=(comment(body=bobs.body, at=90),)), Send)
+
     def test_a_retry_takes_the_flag_from_the_comment_that_was_posted(self):
         post = compose_raise("alice", "t1", "help", True, TEXT, S)
         posted = comment(body=post.body, at=90)
