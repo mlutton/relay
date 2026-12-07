@@ -73,7 +73,7 @@ class Missing(unittest.TestCase):
         self.assertEqual([r.message for r in missing((first, twin), RECORD, S)], ["t1:c1"])
 
     def test_the_order_is_oldest_first_and_a_repeated_message_is_listed_once(self):
-        late = comment(comment_id="c2", body=headed(), at=20)
+        late = comment(comment_id="c2", body=headed(nonce="c" * 16), at=20)
         early = comment(comment_id="c1", body=headed(), at=10)
         found = missing((late, early, early), RECORD, S)
         self.assertEqual([r.message for r in found], ["t1:c1", "t1:c2"])
