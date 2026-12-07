@@ -18,7 +18,7 @@ python3 -m relay.shell <command> ... --record <event file> (--as <name> | --as-r
 | `read <message>` | records the read, then prints the concern framed as another session's words |
 | `answer <message> <file>` | posts an answer under the answer heading, then records it |
 | `note <ticket> <file>` | posts a plain note; nothing is recorded; a note may not start with a fixed heading |
-| `due [--for <name>]` | prints the notices due now, then records that they were shown; only the root may use `--for` |
+| `due [--for <name>]` | prints the notices due now, then records that they were shown; only the root may ask for another identity with `--for` |
 | `sweep` | raises the comments that carry a fixed heading but were posted without the commands |
 | `launch <identity> --owner <owner>` | records a launched session and its owner; only the root may run it |
 

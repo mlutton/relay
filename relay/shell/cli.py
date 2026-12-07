@@ -19,7 +19,8 @@ Exit codes, one meaning each:
        unreadable, not text or over its cap, settings that cannot be used
     3  refused by a rule: an unknown or unlaunched caller, an unknown message, an answered message,
        not the owner or the root, a note under a fixed heading, the root asked to raise, a refused
-       launch, `--for` by a non-root or of an unlaunched name, an answer to an FYI
+       launch, `--for` another identity by a non-root or of an unlaunched name, an answer to an FYI,
+       an empty concern, answer or note; any launched identity or the root may `read`
     4  the ticket step failed (the store raised, a comment is gone): nothing was recorded, safe to retry
     5  the record could not be read or written: the line says whether a comment was already posted and
        that rerunning the same command records it without posting twice
@@ -34,10 +35,9 @@ import shlex
 import sys
 import time
 
-from relay.core.body import header_value, parse_body
 from relay.core.due import due, render_due
 from relay.core.events import file_too_large, make_event, parse_record
-from relay.core.identity import check_launch, resolve_identity
+from relay.core.identity import check_launch, owner_of, resolve_identity
 from relay.core.ids import format_message_id, parse_message_id, valid_identity, valid_ticket
 from relay.core.plans import (
     AlreadyAnswered,
@@ -115,12 +115,14 @@ class _Run:
         self.args = args
         self.events = []
         self.caller = None
+        self.muted = False
 
     def say(self, line: str) -> None:
         print(line, file=self.out)
 
     def complain(self, line: str) -> None:
-        print(line, file=self.err)
+        if not self.muted:
+            print(line, file=self.err)
 
     def fail(self, command: str, step: str, posted: bool = False) -> int:
         code, line = after_failure(command, step, posted)
@@ -175,7 +177,7 @@ def _raised(run: _Run, post, comment, human: bool, source: str):
     message = format_message_id(comment.ticket, comment.comment_id)
     if message is None:
         return None
-    owner = state_of(tuple(run.events)).launched.get(run.caller.name, run.settings.root)
+    owner = owner_of(tuple(run.events), run.caller.name, run.settings)
     return make_event(run.t, "raised", {
         "message": message, "kind": run.args.kind, "ticket": comment.ticket, "asker": run.caller.name,
         "owner": owner, "human": human, "hash": post.digest, "nonce": post.nonce, "source": source,
@@ -204,7 +206,7 @@ def _cmd_raise(run: _Run) -> int:
     posted = False
     if isinstance(plan, RecordOnly):
         comment, post = plan.comment, plan.post
-        human = header_value(parse_body(comment.body), "relay-human") == "yes"
+        human = plan.human
     else:
         post = plan.post
         try:
@@ -370,7 +372,10 @@ def _sweep_after(run: _Run) -> None:
     """Sweep after a command that succeeded, when one is due. A failure is one line on standard error and changes nothing else."""
     if not sweep_due(tuple(run.events), run.t, run.settings):
         return
-    if _run_sweep(run) != 0:
+    run.muted = True
+    failed = _run_sweep(run) != 0
+    run.muted = False
+    if failed:
         run.complain("the sweep after this command failed; the command itself is done")
 
 

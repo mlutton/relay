@@ -2,7 +2,7 @@
 
 import unittest
 
-from relay.core.identity import Identity, check_launch, resolve_identity
+from relay.core.identity import Identity, check_launch, owner_of, resolve_identity
 from relay.core.settings import DEFAULT_SETTINGS
 from relay.core.types import Refusal
 from support import launched
@@ -60,6 +60,14 @@ class Resolve(unittest.TestCase):
         record = RECORD + (launched(3, "unknown", "person"),)
         self.assertIsInstance(resolve_identity(record, "unknown", S), Refusal)
         self.assertIsNotNone(check_launch(RECORD, "unknown", "person", S))
+
+
+class Owner(unittest.TestCase):
+    def test_the_owner_is_the_launched_owner_or_the_root_when_there_is_none(self):
+        self.assertEqual(owner_of(RECORD, "bob", S), "alice")
+        self.assertEqual(owner_of(RECORD, "alice", S), "person")
+        self.assertEqual(owner_of(RECORD, "carol", S), "person")
+        self.assertEqual(owner_of((), "bob", S), "person")
 
 
 class TheRootsName(unittest.TestCase):

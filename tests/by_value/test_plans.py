@@ -61,7 +61,13 @@ class PlanRaise(unittest.TestCase):
         post = compose_raise("alice", "t1", "help", False, TEXT, S)
         posted = comment(body=post.body, at=90)
         plan = raise_plan(comments=(posted,))
-        self.assertEqual(plan, RecordOnly(posted, post))
+        self.assertEqual(plan, RecordOnly(posted, post, False))
+
+    def test_a_retry_takes_the_flag_from_the_comment_that_was_posted(self):
+        post = compose_raise("alice", "t1", "help", True, TEXT, S)
+        posted = comment(body=post.body, at=90)
+        self.assertEqual(raise_plan(comments=(posted,), human=True), RecordOnly(posted, post, True))
+        self.assertTrue(raise_plan(comments=(posted,), human=True).human)
 
     def test_a_retry_whose_nonce_is_in_the_record_is_already_raised(self):
         post = compose_raise("alice", "t1", "help", False, TEXT, S)
@@ -138,7 +144,7 @@ class PlanAnswer(unittest.TestCase):
     def test_a_retry_whose_nonce_is_on_the_ticket_only_records(self):
         post = compose_answer("bob", "t1:c1", "Yes", S)
         posted = comment(comment_id="c2", body=post.body, at=90)
-        self.assertEqual(self.answer_plan(comments=(posted,)), RecordOnly(posted, post))
+        self.assertEqual(self.answer_plan(comments=(posted,)), RecordOnly(posted, post, False))
         elsewhere = comment(ticket="t2", comment_id="c2", body=post.body, at=90)
         self.assertIsInstance(self.answer_plan(comments=(elsewhere,)), Send)
 

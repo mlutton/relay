@@ -440,7 +440,7 @@ class Sweeping(Sandbox):
         store = SweepFails(FileStore(self.store_dir, lambda: 5000))
         code, out, err = self.inproc("raise", "t1", "--kind", "help", self.file("c.txt", "words"), who=as_("alice"), now=5000, store=store, settings=settings)
         self.assertEqual(code, 0)
-        self.assertIn("the sweep after this command failed", err)
+        self.assertEqual(err.strip(), "the sweep after this command failed; the command itself is done")
         swept = [e for e in self.events().events if e.name == "swept"]
         self.assertEqual([e.get("ok") for e in swept], [False])
         code, _, _ = self.inproc("sweep", now=6000, store=store, settings=settings)
