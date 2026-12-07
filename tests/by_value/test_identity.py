@@ -19,6 +19,13 @@ class Resolve(unittest.TestCase):
         self.assertEqual(resolve_identity((), "", S, as_root=True), Identity("person", True))
         self.assertEqual(resolve_identity(RECORD, "alice", S, as_root=True), Identity("person", True))
 
+    def test_only_the_bool_true_makes_the_root(self):
+        for truthy in (1, "yes", "false", "root", ["x"]):
+            with self.subTest(truthy=truthy):
+                self.assertIsInstance(resolve_identity(RECORD, "carol", S, as_root=truthy), Refusal)
+        with self.assertRaises(TypeError):
+            resolve_identity(RECORD, "carol", S, "yes")
+
     def test_the_word_root_as_a_name_claim_is_refused_even_when_a_record_launches_it(self):
         self.assertIsInstance(resolve_identity(RECORD, "root", S), Refusal)
         forged = RECORD + (launched(3, "root", "person"),)
