@@ -41,7 +41,7 @@ Tried with Claude Code, on one machine:
 
 | Carrier | Result |
 |---|---|
-| A hook after each tool call that adds the tool-written line to the session's context | Works for a busy session, at about 30 tokens a showing. It also fires inside subagents, so the hook shows the notice to the main session only. |
+| A hook after each tool call that adds the tool-written line to the session's context | Works for a busy session. It also fires inside subagents, so the hook shows the notice to the main session only. |
 | A hook when the session is about to stop | Can hold the session once to hand over the notice, at the cost of one more turn. Kept for an unread request for help. |
 | A message into an idle session | Not proven yet. Until it is, an idle session learns on its next turn and the clocks carry the message upward meanwhile. |
 | The status line, for the person at the root | Costs no tokens. |
