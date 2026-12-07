@@ -99,3 +99,8 @@ def state(events: tuple[Event, ...]) -> State:
             shown=tuple(sorted(shown.get(message, {}).items())),
         )
     return State(messages, launched_map(events))
+
+
+def state_of(events: tuple[Event, ...]) -> State:
+    """The same as `state`, under a name other modules can import: the core check reads `from relay.core.state import state` as importing a module."""
+    return state(events)

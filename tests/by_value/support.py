@@ -37,3 +37,9 @@ def shown(t=0, message="t1:c1", to="bob"):
 
 def swept(t=0, ok=True, count=0):
     return make_event(t, "swept", {"ok": ok, "count": count})
+
+
+def comment(ticket="t1", comment_id="c1", author="relay-store", body="", at=0):
+    from relay.core.types import Comment
+
+    return Comment(ticket, comment_id, author, body, at)
