@@ -171,10 +171,14 @@ def plan_answer(
 
 
 def note_refusal(text: str, settings: Settings) -> Refusal | None:
-    """None when a plain note may be posted as it is. Refused: an empty note, and one whose first line is a fixed heading (the sweep would raise it)."""
+    """None when a plain note may be posted as it is. Refused: an empty note, and one whose first line, or first line that is not blank, is a fixed heading (a store may trim blank lines, and the sweep would raise it)."""
     if normalize(text) == "":
         return Refusal("the note is empty")
-    first = text.split("\n")[0].removesuffix("\r")
+    first = ""
+    for line in text.split("\n"):
+        if line.strip() != "":
+            first = line
+            break
     if first.strip() in all_headings(settings):
         return Refusal("a note may not start with a fixed heading; use raise or answer")
     return None

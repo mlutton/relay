@@ -119,6 +119,21 @@ class Fyi(unittest.TestCase):
         self.assertEqual(messages(events, 10, "bob"), (M,))
         self.assertEqual(messages(events, 10, "alice"), ())
 
+    def test_a_read_by_the_owner_exactly_at_the_deadline_is_late(self):
+        events = [raised(0, kind="fyi"), read(3600, by="bob")]
+        self.assertEqual(messages(events, 3600, "person"), ())
+        late_help = [raised(0), read(600, by="bob")]
+        self.assertEqual(messages(late_help, 600, "person"), (M,))
+        self.assertEqual(messages([raised(0), read(599, by="bob")], 600, "person"), ())
+
+    def test_the_earliest_read_by_the_owner_is_the_one_that_counts(self):
+        events = [raised(0), read(900, by="bob"), read(5, by="bob")]
+        self.assertEqual(messages(events, 1804, "person"), ())
+        self.assertEqual(messages(events, 1805, "person"), (M,))
+
+    def test_an_fyi_read_by_an_outsider_closes_nothing(self):
+        self.assertEqual(messages([raised(0, kind="fyi"), read(5, by="carol")], 3600, "person"), (M,))
+
     def test_a_kind_the_settings_do_not_know_owes_nothing(self):
         self.assertEqual(messages([raised(0, kind="other")], 5000, "bob"), ())
 
@@ -145,9 +160,11 @@ class Counts(unittest.TestCase):
 
 class TheNoticeLine(unittest.TestCase):
     def test_the_line_is_the_label_the_ticket_and_the_exact_read_command(self):
-        result = due((raised(0, message="home/9:c1"),), 0, S, "bob")
-        self.assertEqual(render_due(result, "relay read"), ("[help needed] home/9: relay read home/9:c1",))
-        self.assertEqual(notice_line(Notice("t1:c1", "t1", "x"), "cmd"), "[x] t1: cmd t1:c1")
+        result = due((raised(0, message="proj/9:c1"),), 0, S, "bob")
+        self.assertEqual(render_due(result, "relay read"), ("[help needed] proj/9: relay read 'proj/9:c1'",))
+        self.assertEqual(notice_line(Notice("t1:c1", "t1", "x"), "cmd"), "[x] t1: cmd 't1:c1'")
+        self.assertEqual(notice_line(Notice("-a:c1", "-a", "x"), "cmd"), "[x] -a: cmd -- '-a:c1'")
+        self.assertEqual(notice_line(Notice("#12:c1", "#12", "x"), "cmd"), "[x] #12: cmd '#12:c1'")
 
     def test_hostile_text_in_a_record_line_never_reaches_a_notice(self):
         good = format_event(raised(0, message="t1:c1"))
@@ -156,7 +173,7 @@ class TheNoticeLine(unittest.TestCase):
         record = parse_record(hostile + good)
         self.assertEqual(len(record.corrupt), 1)
         lines = render_due(due(record.events, 0, S, "bob"), "relay read")
-        self.assertEqual(lines, ("[help needed] t1: relay read t1:c1",))
+        self.assertEqual(lines, ("[help needed] t1: relay read 't1:c1'",))
 
 
 if __name__ == "__main__":

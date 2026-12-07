@@ -117,8 +117,9 @@ def due(events: tuple[Event, ...], now: int, settings: Settings, identity: str) 
 
 
 def notice_line(notice: Notice, command: str) -> str:
-    """One line: the kind's label, the ticket, the message id and the exact read command. Nothing the sender wrote."""
-    return "[" + notice.label + "] " + notice.ticket + ": " + command + " " + notice.message
+    """One line: the kind's label, the ticket, the message id and the exact read command, the id in single quotes (a ticket may start with `#` or `-`). Nothing the sender wrote."""
+    option_end = " --" if notice.message.startswith("-") else ""
+    return "[" + notice.label + "] " + notice.ticket + ": " + command + option_end + " '" + notice.message + "'"
 
 
 def render_due(result: DueResult, command: str) -> tuple[str, ...]:

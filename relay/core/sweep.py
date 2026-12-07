@@ -1,15 +1,14 @@
 """Finding comments that carry a fixed heading but were posted without the commands, and when to look.
 
 A comment is a repair when its first line (one trailing carriage return removed) equals a kind's
-heading, its author is trusted, its message id has no `raised` event, and its nonce is not already on a raised message (a retry that posted twice is raised once). The asker, nonce and
-human flag come from the headers under the heading when they are there and well formed; otherwise
+heading, its author is trusted, its message id has no `raised` event, and its nonce is not already on a raised message (a retry that posted twice is raised once). The nonce is recomputed from the comment's own asker, ticket, kind and text, never read from its header, so a copied header block gives no cover (). The asker and human flag come from the headers under the heading when they are there and well formed; otherwise
 the asker is `unknown`, the message goes to the root and is flagged for a person.
 """
 
 from dataclasses import dataclass
 
 from relay.core.body import header_value, parse_body, raise_nonce, text_hash
-from relay.core.ids import UNKNOWN, format_message_id, valid_hash16, valid_identity
+from relay.core.ids import UNKNOWN, format_message_id, valid_identity
 from relay.core.settings import Settings, kind_with_heading
 from relay.core.state import state_of
 from relay.core.types import Comment, Event
@@ -48,9 +47,7 @@ def missing(comments: tuple[Comment, ...], events: tuple[Event, ...], settings: 
             asker = UNKNOWN
             human = True
         digest = text_hash(parsed.text)
-        nonce = header_value(parsed, "relay-nonce")
-        if nonce is None or not valid_hash16(nonce):
-            nonce = raise_nonce(asker, comment.ticket, kind.name, digest)
+        nonce = raise_nonce(asker, comment.ticket, kind.name, digest)
         owner = known.launched.get(asker)
         if owner is None:
             owner = settings.root

@@ -76,6 +76,13 @@ class OpenMessage(unittest.TestCase):
         self.assertIn("éé", view)
         self.assertNotIn("�", view)
 
+    def test_control_characters_are_shown_as_question_marks_and_newline_and_tab_stay(self):
+        text = "a\x1b[31mred\x07\tb\nc\x7f\x9b"
+        view = read_view(open_help(text), text, None, S)
+        self.assertIn("a?[31mred?\tb\nc??", view)
+        self.assertNotIn("\x1b", view)
+        self.assertNotIn("changed after", view)
+
     def test_an_fyi_is_a_read_only_message(self):
         view = read_view(open_help(kind="fyi"), CONCERN, None, S)
         self.assertIn("[for your information]", view)

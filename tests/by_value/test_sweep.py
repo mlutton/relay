@@ -18,10 +18,14 @@ def headed(text="the words", asker="alice", nonce=H16, human=False, heading="## 
     return format_body(heading, headers, text)
 
 
+def text_nonce(text="the words"):
+    return raise_nonce("alice", "t1", "help", text_hash(text))
+
+
 class Missing(unittest.TestCase):
     def test_a_headed_trusted_unrecorded_comment_is_raised_with_its_headers(self):
         found = missing((comment(body=headed()),), RECORD, S)
-        self.assertEqual(found, (Repair("t1:c1", "t1", "help", "alice", "bob", False, text_hash("the words"), H16),))
+        self.assertEqual(found, (Repair("t1:c1", "t1", "help", "alice", "bob", False, text_hash("the words"), text_nonce()),))
 
     def test_each_comment_that_is_not_a_repair_is_left_alone(self):
         rows = {
@@ -66,14 +70,25 @@ class Missing(unittest.TestCase):
         (repair,) = missing((comment(body=headed(text=text)),), RECORD, S)
         self.assertEqual((repair.asker, repair.human), ("alice", False))
 
+    def test_a_copied_header_block_does_not_hide_a_comment_with_other_words(self):
+        recorded = raised(1, message="t1:c1", nonce=raise_nonce("alice", "t1", "help", text_hash("the words")))
+        forged = comment(comment_id="c2", body=headed(text="other words", nonce=recorded.get("nonce")), at=20)
+        self.assertEqual([r.message for r in missing((forged,), RECORD + (recorded,), S)], ["t1:c2"])
+
+    def test_a_human_header_other_than_yes_is_not_a_flag(self):
+        body = format_body("## Relay: help", (("relay-from", "alice"), ("relay-human", "no")), "x")
+        (repair,) = missing((comment(body=body),), RECORD, S)
+        self.assertFalse(repair.human)
+
     def test_a_second_comment_with_a_nonce_already_raised_is_not_raised_again(self):
         twin = comment(comment_id="c2", body=headed(), at=20)
-        self.assertEqual(missing((twin,), RECORD + (raised(1, message="t1:c1", nonce=H16),), S), ())
+        self.assertEqual(missing((twin,), RECORD + (raised(1, message="t1:c1", nonce=text_nonce()),), S), ())
         first = comment(comment_id="c1", body=headed(), at=10)
         self.assertEqual([r.message for r in missing((first, twin), RECORD, S)], ["t1:c1"])
+        self.assertEqual(missing((twin,), RECORD + (raised(1, message="t1:c1", nonce=text_nonce()),), S), ())
 
     def test_the_order_is_oldest_first_and_a_repeated_message_is_listed_once(self):
-        late = comment(comment_id="c2", body=headed(nonce="c" * 16), at=20)
+        late = comment(comment_id="c2", body=headed(text="second words"), at=20)
         early = comment(comment_id="c1", body=headed(), at=10)
         found = missing((late, early, early), RECORD, S)
         self.assertEqual([r.message for r in found], ["t1:c1", "t1:c2"])

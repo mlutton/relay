@@ -152,6 +152,7 @@ class Notes(unittest.TestCase):
                     self.assertIsInstance(note_refusal(text, S), Refusal)
         self.assertIsNone(note_refusal("see ## Relay: help later", S))
         self.assertIsNone(note_refusal("first line\n## Relay: help", S))
+        self.assertIsInstance(note_refusal("\n \n## Relay: help\nx", S), Refusal)
         self.assertIsInstance(note_refusal("  \n", S), Refusal)
 
 

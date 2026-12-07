@@ -15,11 +15,16 @@ def text_of(body: str) -> str:
     return parse_body(body).text
 
 
+def _plain(text: str) -> str:
+    """The text with characters that are not printable (control characters, bidirectional marks) other than newline and tab replaced by `?`, so it cannot drive a terminal."""
+    return "".join(c if c.isprintable() or c in "\n\t" else "?" for c in text)
+
+
 def _cut(text: str, settings: Settings) -> tuple[str, bool]:
-    """The text cut to the print cap in bytes, and whether it was cut."""
-    raw = text.encode("utf-8", "replace")
+    """The text made plain and cut to the print cap in bytes, and whether it was cut."""
+    raw = _plain(text).encode("utf-8", "replace")
     if len(raw) <= settings.print_cap:
-        return (text, False)
+        return (raw.decode("utf-8", "ignore"), False)
     return (raw[: settings.print_cap].decode("utf-8", "ignore"), True)
 
 
