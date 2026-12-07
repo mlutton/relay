@@ -63,3 +63,8 @@ def check_launch(events: tuple[Event, ...], identity: str, owner: str, settings:
     if owner != settings.root and owner not in launched:
         return Refusal("the owner is neither launched nor the root")
     return None
+
+
+def owner_of(events: tuple[Event, ...], identity: str, settings: Settings) -> str:
+    """The owner recorded when `identity` was launched; the root when there is none."""
+    return launched_map(events).get(identity, settings.root)

@@ -51,6 +51,7 @@ class RecordOnly:
 
     comment: Comment
     post: Post
+    human: bool
 
 
 @dataclass(frozen=True)
@@ -126,8 +127,13 @@ def plan_raise(
     heading = kind_named(settings, kind).heading
     for comment in _recent(comments, now, settings):
         parsed = parse_body(comment.body)
-        if comment.ticket == ticket and parsed.heading == heading and header_value(parsed, "relay-nonce") == post.nonce:
-            return RecordOnly(comment, post)
+        if (
+            comment.ticket == ticket
+            and parsed.heading == heading
+            and header_value(parsed, "relay-nonce") == post.nonce
+            and text_hash(parsed.text) == post.digest
+        ):
+            return RecordOnly(comment, post, header_value(parsed, "relay-human") == "yes")
     return Send(post)
 
 
@@ -165,8 +171,9 @@ def plan_answer(
             and parsed.heading == settings.answer_heading
             and header_value(parsed, "relay-nonce") == post.nonce
             and header_value(parsed, "relay-answers") == message
+            and text_hash(parsed.text) == post.digest
         ):
-            return RecordOnly(comment, post)
+            return RecordOnly(comment, post, False)
     return Send(post)
 
 
