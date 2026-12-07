@@ -13,6 +13,7 @@ from relay.core.body import (
     raise_nonce,
     text_hash,
 )
+from relay.core.types import Refusal
 from relay.core.ids import valid_hash16, valid_hash64
 
 
@@ -71,6 +72,14 @@ class Bodies(unittest.TestCase):
         self.assertEqual(body, "## Relay: help\nrelay-from: alice\nrelay-nonce: " + "b" * 16 + "\n\nthe words\nmore")
         self.assertEqual(parse_body(body), Parsed("## Relay: help", self.HEADERS, "the words\nmore"))
 
+    def test_a_line_break_in_a_heading_or_header_is_refused_and_the_plain_input_is_not(self):
+        self.assertIsInstance(format_body("## H", self.HEADERS, "t"), str)
+        for heading, headers in [("## H\n", ()), ("## H\r", ()),
+                                 ("## H", (("relay-from", "a\nrelay-human: yes"),)),
+                                 ("## H", (("relay-from\r", "a"),))]:
+            with self.subTest(heading=heading, headers=headers):
+                self.assertIsInstance(format_body(heading, headers, "t"), Refusal)
+
     def test_a_body_with_no_headers_has_the_text_after_the_heading(self):
         rows = [
             ("## Relay: help\nplain words\nmore", "plain words\nmore"),
@@ -100,10 +109,10 @@ class Bodies(unittest.TestCase):
         self.assertEqual(parsed.heading, "## Relay: help")
         self.assertEqual(parsed.headers, (("relay-from", "alice"),))
 
-    def test_headers_with_no_blank_line_after_them_leave_empty_text(self):
+    def test_headers_with_no_blank_line_after_them_are_no_headers(self):
         parsed = parse_body("## Relay: help\nrelay-from: alice")
-        self.assertEqual(parsed.headers, (("relay-from", "alice"),))
-        self.assertEqual(parsed.text, "")
+        self.assertEqual(parsed.headers, ())
+        self.assertEqual(parsed.text, "relay-from: alice")
 
     def test_the_first_of_two_equal_headers_wins(self):
         parsed = parse_body("## Relay: help\nrelay-from: alice\nrelay-from: bob\n\nx")

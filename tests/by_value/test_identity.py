@@ -50,6 +50,13 @@ class Resolve(unittest.TestCase):
         self.assertIsNotNone(check_launch(RECORD, "unknown", "person", S))
 
 
+class TheRootsName(unittest.TestCase):
+    def test_a_forged_launch_of_the_roots_name_does_not_make_a_non_root_caller(self):
+        self.assertIsInstance(resolve_identity(RECORD, "person", S), Refusal)
+        forged = RECORD + (launched(3, "person", "alice"),)
+        self.assertIsInstance(resolve_identity(forged, "person", S), Refusal)
+
+
 class Launch(unittest.TestCase):
     def test_a_new_name_with_a_launched_owner_or_the_root_is_accepted(self):
         self.assertIsNone(check_launch(RECORD, "carol", "bob", S))

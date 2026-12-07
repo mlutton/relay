@@ -18,6 +18,8 @@ import hashlib
 import re
 from dataclasses import dataclass
 
+from relay.core.types import Refusal
+
 _HEADER = re.compile(r"(relay-[a-z]+): (.+)")
 
 
@@ -59,8 +61,14 @@ def answer_nonce(answerer: str, message: str, hash_of_text: str) -> str:
     return _nonce((answerer, message, hash_of_text))
 
 
-def format_body(heading: str, headers: tuple[tuple[str, str], ...], text: str) -> str:
-    """The body to post: the heading, each header as `name: value`, a blank line, the text."""
+def format_body(heading: str, headers: tuple[tuple[str, str], ...], text: str) -> str | Refusal:
+    """The body to post: the heading, each header as `name: value`, a blank line, the text.
+
+    A Refusal when the heading or a header holds a line break, which would forge another header.
+    """
+    for part in (heading,) + tuple(name + value for name, value in headers):
+        if "\n" in part or "\r" in part:
+            return Refusal("a heading or header holds a line break: not posted")
     lines = [heading] + [name + ": " + value for name, value in headers]
     return "\n".join(lines) + "\n\n" + text
 
@@ -86,8 +94,6 @@ def parse_body(body: str) -> Parsed:
         index += 1
     if index < len(lines) and lines[index].strip() == "":
         return Parsed(heading, tuple(headers), "\n".join(lines[index + 1 :]))
-    if index >= len(lines):
-        return Parsed(heading, tuple(headers), "")
     return Parsed(heading, (), "\n".join(lines[1:]))
 
 

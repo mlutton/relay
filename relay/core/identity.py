@@ -24,13 +24,13 @@ def resolve_identity(events: tuple[Event, ...], claim: str, settings: Settings) 
     """The caller a claim names. The claim is an identity name, or the word `root` for the root.
 
     A name with no `launched` event is refused, with one line saying what was not established and
-    what would fix it. `unknown` is refused even when a record holds a launch for it.
+    what would fix it. `unknown` and the root's name are refused even when a record holds a launch for them.
     """
     if claim == ROOT_WORD:
         return Identity(settings.root, True)
     if not valid_identity(claim):
         return Refusal("the caller's name is not a valid identity; give the name the session was launched with")
-    if claim == UNKNOWN or claim not in launched_map(events):
+    if claim == UNKNOWN or claim == settings.root or claim not in launched_map(events):
         return Refusal(
             "cannot establish who is calling: '" + claim + "' has no launch record; "
             "launch the session so its identity is recorded, or run as the root"

@@ -25,6 +25,7 @@ class IdentityGrammar(unittest.TestCase):
             ("", False),
             ("a" * 65, False),
             ("a b", False),
+            ("unknown", True),
             ("alice\n", False),
             ("Alice", False),
             ("-a", False),
@@ -61,7 +62,7 @@ class TicketGrammar(unittest.TestCase):
 class CommentIdAndOtherGrammars(unittest.TestCase):
     def test_a_comment_id_has_one_to_32_characters_from_its_set(self):
         rows = [("c1", True), ("A_b-9", True), ("c" * 32, True), ("", False), ("c" * 33, False),
-                ("a.b", False), ("a:b", False), ("c1\n", False)]
+                ("a.b", False), ("a:b", False), ("c1\n", False), ("c 1", False), ("c\u0663", False)]
         for text, expected in rows:
             with self.subTest(text=text):
                 self.assertEqual(valid_comment_id(text), expected)
