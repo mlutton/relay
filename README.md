@@ -1,10 +1,30 @@
 # relay
 
-Early; the code is not written yet. Nothing is stable.
+Early. Nothing is stable.
 
 Relay is an outbox for coding-agent sessions. A session that needs a decision, or has something its supervisor must see, raises a message with one command. The owner reads it with a second command and answers with a third. A message nobody reads, or a request for help nobody answers, moves up an owner tree until it reaches a person.
 
 The top-level Python package `relay` is not published, and it shares its name with an unrelated package on PyPI. Do not install that one in its place.
+
+## The command line
+
+```
+python3 -m relay.shell <command> ... --record <event file> (--as <name> | --as-root) --store-dir <folder>
+```
+
+| Command | What it does |
+|---|---|
+| `raise <ticket> --kind <kind> [--human] <file>` | posts the file under the kind's heading, then records it |
+| `read <message>` | records the read, then prints the concern framed as another session's words |
+| `answer <message> <file>` | posts an answer under the answer heading, then records it |
+| `note <ticket> <file>` | posts a plain note; nothing is recorded; a note may not start with a fixed heading |
+| `due [--for <name>]` | prints the notices due now, then records that they were shown; only the root may use `--for` |
+| `sweep` | raises the comments that carry a fixed heading but were posted without the commands |
+| `launch <identity> --owner <owner>` | records a launched session and its owner; only the root may run it |
+
+There is no default for `--record` and no fallback from the environment for the caller. `--store-dir` selects the folder store, which is for tests and for trying the tool out. An adapter calls `relay.shell.cli.main(argv, store=..., now=..., settings=..., out=..., err=...)` with its own store (any object with `post`, `fetch` and `recent`) and its own settings.
+
+Exit codes, one meaning each: 0 done; 1 an unforeseen error (a bug); 2 usage or bad input; 3 refused by a rule; 4 the ticket step failed, nothing recorded, safe to retry; 5 the record could not be read or written (the line says whether a comment was already posted, and that rerunning the same command records it without posting twice). The design is in `docs/design.md`.
 
 ## Layout
 
