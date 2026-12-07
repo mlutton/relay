@@ -9,7 +9,11 @@
     "events.py",
     "body.py",
     "state.py",
-    "identity.py"
+    "identity.py",
+    "due.py",
+    "read_view.py",
+    "sweep.py",
+    "plans.py"
   ],
   "allowed_names": {
     "collections.abc": [
@@ -43,6 +47,7 @@
     "len",
     "list",
     "max",
+    "min",
     "object",
     "set",
     "sorted",
