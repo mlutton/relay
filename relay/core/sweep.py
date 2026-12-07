@@ -1,7 +1,7 @@
 """Finding comments that carry a fixed heading but were posted without the commands, and when to look.
 
 A comment is a repair when its first line (one trailing carriage return removed) equals a kind's
-heading, its author is trusted, and its message id has no `raised` event. The asker, nonce and
+heading, its author is trusted, its message id has no `raised` event, and its nonce is not already on a raised message (a retry that posted twice is raised once). The asker, nonce and
 human flag come from the headers under the heading when they are there and well formed; otherwise
 the asker is `unknown`, the message goes to the root and is flagged for a person.
 """
@@ -33,6 +33,7 @@ def missing(comments: tuple[Comment, ...], events: tuple[Event, ...], settings: 
     """The comments that must be raised, oldest first."""
     known = state_of(events)
     found = {}
+    seen_nonces = {m.nonce for m in known.messages.values()}
     for comment in sorted(comments, key=lambda c: (c.at, c.ticket, c.comment_id)):
         parsed = parse_body(comment.body)
         kind = kind_with_heading(settings, parsed.heading)
@@ -54,6 +55,9 @@ def missing(comments: tuple[Comment, ...], events: tuple[Event, ...], settings: 
         if owner is None:
             owner = settings.root
             human = True
+        if nonce in seen_nonces:
+            continue
+        seen_nonces.add(nonce)
         found[message] = Repair(message, comment.ticket, kind.name, asker, owner, human, digest, nonce)
     return tuple(found.values())
 

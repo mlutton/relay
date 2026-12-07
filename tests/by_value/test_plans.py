@@ -196,6 +196,17 @@ class Failures(unittest.TestCase):
         self.assertEqual(after_failure("read", "ticket", False)[0], 4)
         self.assertEqual(after_failure("sweep", "ticket", False)[0], 4)
 
+    def test_the_exact_code_of_every_command_and_step(self):
+        expected = {"argument": 2, "record_read": 5, "ticket": 4, "record_write": 5}
+        no_ticket_step = {"due", "launch"}
+        no_record_step = {"note"}
+        for command in ("raise", "read", "answer", "note", "due", "sweep", "launch"):
+            for step, code in expected.items():
+                with self.subTest(command=command, step=step):
+                    if (step == "ticket" and command in no_ticket_step) or (step == "record_write" and command in no_record_step):
+                        code = 1
+                    self.assertEqual(after_failure(command, step, False)[0], code)
+
     def test_a_step_a_command_does_not_have_is_a_bug_code(self):
         for command, step in (("note", "record_write"), ("due", "ticket"), ("launch", "ticket"), ("raise", "nonesuch")):
             with self.subTest(command=command, step=step):
@@ -206,7 +217,9 @@ class Failures(unittest.TestCase):
         posted = after_failure("raise", "record_write", True)[1]
         self.assertIn("the comment was posted", posted)
         self.assertIn("without posting twice", posted)
-        self.assertNotIn("the comment was posted", after_failure("raise", "record_write", False)[1])
+        unposted = after_failure("raise", "record_write", False)[1]
+        self.assertNotIn("the comment was posted", unposted)
+        self.assertIn("this run posted no comment", unposted)
         self.assertIn("will show again", after_failure("due", "record_write", False)[1])
         self.assertIn("nothing of the text is printed", after_failure("read", "record_write", False)[1])
 

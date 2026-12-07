@@ -108,7 +108,7 @@ def plan_raise(
     now: int,
     settings: Settings,
 ) -> Refusal | AlreadyRaised | RecordOnly | Send:
-    """What `raise` does. Raising the same words twice from one asker to one ticket is "already raised"; to raise again, change a word."""
+    """What `raise` does. Raising the same words twice from one asker to one ticket is "already raised", whatever the flag for a person: to raise again or to flag it, change a word."""
     if asker == settings.root or asker == ROOT_WORD:
         return Refusal("the root does not raise a message; post a plain note instead")
     if not valid_identity(asker) or asker not in state_of(events).launched:
@@ -226,7 +226,7 @@ def after_failure(command: str, step: str, posted: bool) -> tuple[int, str]:
         if command in ("raise", "answer"):
             if posted:
                 return (5, "the comment was posted but the record could not be written; run the same command again: it records without posting twice")
-            return (5, "nothing was posted and the record could not be written; run the same command again")
+            return (5, "the record could not be written, and this run posted no comment; run the same command again")
         if command == "due":
             return (5, "the notices above were printed but not recorded; they will show again")
         if command == "read":

@@ -66,6 +66,12 @@ class Missing(unittest.TestCase):
         (repair,) = missing((comment(body=headed(text=text)),), RECORD, S)
         self.assertEqual((repair.asker, repair.human), ("alice", False))
 
+    def test_a_second_comment_with_a_nonce_already_raised_is_not_raised_again(self):
+        twin = comment(comment_id="c2", body=headed(), at=20)
+        self.assertEqual(missing((twin,), RECORD + (raised(1, message="t1:c1", nonce=H16),), S), ())
+        first = comment(comment_id="c1", body=headed(), at=10)
+        self.assertEqual([r.message for r in missing((first, twin), RECORD, S)], ["t1:c1"])
+
     def test_the_order_is_oldest_first_and_a_repeated_message_is_listed_once(self):
         late = comment(comment_id="c2", body=headed(), at=20)
         early = comment(comment_id="c1", body=headed(), at=10)
