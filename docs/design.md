@@ -1,6 +1,6 @@
 # Design: an outbox for agent sessions
 
-Status: agreed design; the core and the command-line tool are being built.
+Status: agreed design; the core and the command-line tool are built. Delivery hooks are not built.
 
 ## The problem
 
@@ -56,4 +56,4 @@ Tried with Claude Code, on one machine:
 
 1. The repository's skeleton: standards, the core check, one check command.
 2. The core and the command-line tool, with a store for tests.
-3. Delivery hooks.
+3. Delivery hooks. Not built.

@@ -26,6 +26,10 @@ There is no default for `--record` and no fallback from the environment for the 
 
 Exit codes, one meaning each: 0 done; 1 an unforeseen error (a bug); 2 usage or bad input; 3 refused by a rule; 4 the ticket step failed, nothing recorded, safe to retry; 5 the record could not be read or written (the line says whether a comment was already posted, and that rerunning the same command records it without posting twice). The design is in `docs/design.md`.
 
+No tracker store and no launcher ship here: a store for a particular tracker, and the program that starts a session and records its owner with `launch`, belong to whoever runs Relay.
+
+Delivery hooks, which would tell a session that a message is waiting, are not built.
+
 ## Layout
 
 - `relay/core`: decisions, as pure modules. The shared check `tests/by_value/test_the_core_has_no_effects.py` reads their source and fails on an effect. Its data is `tests/by_value/core_check_data.json`. Time is passed in as a value.
