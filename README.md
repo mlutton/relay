@@ -2,7 +2,7 @@
 
 Early. Nothing is stable.
 
-Relay is an outbox for coding-agent sessions. A session that needs a decision, or has something its supervisor must see, raises a message with one command. The owner reads it with a second command and answers with a third. A message nobody reads, or a request for help nobody answers, moves up an owner tree until it reaches a person.
+Relay is an outbox for coding-agent sessions. A session that needs a decision, or has something its supervisor must see, raises a message with one command. The owner reads it with a second command and answers with a third. A message nobody reads, or a request for help nobody answers, goes on from the owner to the root of the owner tree, which is a person.
 
 The top-level Python package `relay` is not published, and it shares its name with an unrelated package on PyPI. Do not install that one in its place.
 
