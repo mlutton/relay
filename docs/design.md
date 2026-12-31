@@ -8,12 +8,12 @@ Several coding-agent sessions work at once, each on its own task. A session that
 
 ## The idea
 
-A session raises a message for whoever is above it, with one command. The concern is written to the task's ticket, and an event is recorded. The owner is told with a short line the tool wrote, reads the concern with a second command, and answers with a third. A message nobody reads, or a request for help nobody answers, moves up the owner tree until it reaches a person.
+A session raises a message for whoever is above it, with one command. The concern is written to the task's ticket, and an event is recorded. The owner is told with a short line the tool wrote, reads the concern with a second command, and answers with a third. A message nobody reads, or a request for help nobody answers, goes on to the root of the owner tree, which is a person.
 
 ## The parts
 
 1. **Content on the ticket, events beside it.** The ticket holds the concern and the answer. An append-only event record, kept apart from the ticket, holds what was raised, who was shown a notice, who read and who answered.
-2. **Seven commands.** The first four do a ticket step and a record step together; the others work on the record alone, or launch a session.
+2. **Seven commands.** `raise`, `read` and `answer` do a ticket step and a record step together; `note` posts to the ticket and records nothing; `sweep` reads the ticket and records what it finds; `due` and `launch` work on the record.
    - `raise` posts the concern under a fixed heading and records it, which makes a notice due for the owner.
    - `read` records the read, prints the concern, then prints how to answer.
    - `answer` posts the answer and records it, which makes a notice due for the asker.
@@ -23,7 +23,7 @@ A session raises a message for whoever is above it, with one command. The concer
    - `launch` records a session's identity and its owner. Only a person may run it.
 3. **Two kinds of message.** *Help* needs an answer. *FYI* needs only a read. Both escalate when unread; help also escalates when unanswered.
 4. **The pushed line is written by the tool.** It carries the kind, the ticket and the exact `read` command, and nothing the sender wrote. The sender's words reach the owner only when the owner runs `read`, which prints them marked as another session's words: data to weigh, not instructions to follow.
-5. **An owner tree.** Each session has one owner, recorded when the session is launched. A message goes to that owner and, unread or unanswered, walks up the tree. The root is a person. A message can be flagged for a person and go straight there.
+5. **An owner tree.** Each session has one owner, recorded when the session is launched. A message goes to that owner and, left unread or unanswered past its clock, goes on to the root, skipping any session between them. The root is a person. A message can be flagged for a person and go straight there.
 6. **Escalation adds a reader; it does not move the message.** The first answer closes it for everyone. Whoever reads it afterwards is shown that it was answered, by whom, what was asked and what was said, and owes nothing.
 7. **One pure function decides what is due.** It takes the event record and the current time and returns, for any identity, the notices to show now: the question "what is overdue for me" has one answer. Timers and commands only call it. There is no tick state.
 8. **Clocks are settings.** Starting values: 10 minutes to read, 30 minutes to answer a request for help, 60 minutes to read an FYI. A notice is shown once, then again only after an interval while still unread, and each showing is an event.
